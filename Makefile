@@ -4,12 +4,13 @@ SOURCES_ASM=$(patsubst %.asm,%.o,$(wildcard kernel/*.asm))
 CC=i686-elf-gcc
 LD=i686-elf-ld
 ASM=nasm
-CFLAGS=-std=gnu99 -nostdlib -fno-builtin -ffreestanding -m32 -Wall -Wextra # -Wpedantic
+CFLAGS=-std=gnu99 -nostdlib -fno-builtin -ffreestanding -m32 -Wall -Wextra -g # -Wpedantic
 LDFLAGS=-melf_i386 -nostdlib
 ASFLAGS=-felf
 QEMU=qemu-system-i386
+QEMU_FLAGS=-d int,cpu_reset -no-reboot
 
-KERNEL=kernel.bin
+KERNEL=leda
 OBJ=$(SOURCES_ASM) $(SOURCES_C)
 
 .PHONY: all clear
@@ -32,4 +33,4 @@ kernel/%.o:kernel/%.asm
 	@$(ASM) $(ASFLAGS) $< -o $@
 
 qemu:
-	$(QEMU) -kernel $(KERNEL)
+	$(QEMU) $(QEMU_FLAGS) -kernel $(KERNEL)
