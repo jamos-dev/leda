@@ -19,7 +19,7 @@
 #define KERNEL_VIRTUAL_BASE 0xC0000000
 #define KERNEL_PD_INDEX (KERNEL_VIRTUAL_BASE / PAGE_SIZE / 1024)
 
-extern uint32_t *kernel_page_directory;
+extern uint32_t kernel_page_directory;
 
 void vmm_init(multiboot_info_t *mb_info);
 uint32_t vmm_alloc_frame();

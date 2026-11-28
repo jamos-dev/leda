@@ -23,7 +23,6 @@ static void debug_idt() {
         idt_entry_t entry = idt_entries[i];
         // printk("Idt entry #%u: base_high=%x, base_low=%x, flags=%x\n", i, entry.base_high, entry.base_low, entry.flags);
     }
-    printk("Idt ptr = %x\n", (uint32_t)&idt_ptr);
 }
 
 void idt_init() {
