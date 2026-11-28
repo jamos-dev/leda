@@ -13,10 +13,7 @@ section .data
 align 0x1000
 global kernel_page_directory
 kernel_page_directory:
-	dd 0x00000003
-	times (KERNEL_PAGE_NUMBER - 1) dd 0
-	dd 0x00000003
-	times (1024 - KERNEL_PAGE_NUMBER - 1) dd 0
+	times 1024 dd 0
 
 section .multiboot
 align 4
