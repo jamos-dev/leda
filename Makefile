@@ -1,36 +1,64 @@
-SOURCES_C=$(patsubst %.c,%.o,$(wildcard kernel/*.c))
-SOURCES_ASM=$(patsubst %.asm,%.o,$(wildcard kernel/*.asm))
+# Toolchain (overridable via environment)
+CC      ?= i686-elf-gcc
+LD      ?= i686-elf-ld
+ASM     ?= nasm
 
-CC=i686-elf-gcc
-LD=i686-elf-ld
-AS=nasm
-CFLAGS=-std=gnu99 -nostdlib -fno-builtin -ffreestanding -m32 -Wall -Wextra #-Wpedantic
-LDFLAGS=-melf_i386 -nostdlib
-ASFLAGS=-felf
-QEMU=qemu-system-i386 #-S -s
-QEMU_FLAGS= #-d int,cpu_reset -no-reboot
+# C flags
+CFLAGS  := -std=gnu99 -nostdlib -fno-builtin -ffreestanding -m32 -Wall -Wextra -g3
+# ASM flags
+ASFLAGS := -felf
 
-KERNEL=leda
-OBJ=$(SOURCES_ASM) $(SOURCES_C)
+# Linker flags: --nmagic disables page-aligned sections, -Ttext sets kernel load address
+LDFLAGS := -melf_i386 -nostdlib
 
-.PHONY: all clean
+# QEMU
+QEMU    ?= qemu-system-i386
+QEMU_FLAGS := -d int,cpu_reset -no-reboot
 
-all: $(OBJ) link
+# Output
+KERNEL  := leda
+
+# Directories
+KDIR    := kernel
+OBJDIR  := build
+
+# Collect sources recursively
+SRCS_C  := $(shell find $(KDIR) -name '*.c')
+SRCS_ASM := $(shell find $(KDIR) -name '*.asm')
+
+# Object files → build/
+OBJS_C  := $(patsubst $(KDIR)/%.c,$(OBJDIR)/%.o,$(SRCS_C))
+OBJS_ASM := $(patsubst $(KDIR)/%.asm,$(OBJDIR)/%.o,$(SRCS_ASM))
+OBJS    := $(OBJS_ASM) $(OBJS_C)
+
+# Include path for headers
+CFLAGS += -I$(KDIR)
+
+.PHONY: all clean qemu run
+
+all: $(KERNEL)
+
+$(KERNEL): $(OBJS)
+	@echo "(LD)  $@"
+	@$(LD) $(LDFLAGS) -T $(KDIR)/linker.ld -o $@ $(OBJS)
+
+# C → build/
+$(OBJDIR)/%.o: $(KDIR)/%.c
+	@mkdir -p $(@D)
+	@echo "(CC)  $<"
+	@$(CC) $(CFLAGS) -c $< -o $@
+
+# ASM → build/
+$(OBJDIR)/%.o: $(KDIR)/%.asm
+	@mkdir -p $(@D)
+	@echo "(ASM) $<"
+	@$(ASM) $(ASFLAGS) $< -o $@
 
 clean:
-	-rm -f kernel/*.o $(KERNEL)
-
-link:
-	@echo "(LD)" $(KERNEL)
-	@$(LD) $(LDFLAGS) -T kernel/linker.ld -o $(KERNEL) $(OBJ)
-
-kernel/%.o:kernel/%.c
-	@echo "(CC)" $<
-	@$(CC) $(CFLAGS) $< -c -o $@
-
-kernel/%.o:kernel/%.asm
-	@echo "(ASM)" $<
-	@$(AS) $(ASFLAGS) $< -o $@
+	@echo "(CLEAN)"
+	@rm -rf $(OBJDIR) $(KERNEL)
 
 qemu:
 	@$(QEMU) $(QEMU_FLAGS) -kernel $(KERNEL)
+
+run: qemu

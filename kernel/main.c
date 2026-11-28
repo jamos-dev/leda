@@ -1,11 +1,11 @@
 #include <stdint.h>
 
-#include "console.h"
-#include "gdt.h"
-#include "idt.h"
+#include "console/console.h"
+#include "arch/gdt.h"
+#include "interrupt/idt.h"
 #include "multiboot.h"
 #include "printk.h"
-#include "vmm.h"
+#include "mm/vmm.h"
 
 typedef void (*func_t)();
 
